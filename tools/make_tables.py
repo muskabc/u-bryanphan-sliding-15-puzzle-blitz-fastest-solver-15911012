@@ -19,9 +19,11 @@ over the group's Manhattan distance.  The excess is always even and
 non-negative, and the stored byte is at most 5.  Entries whose five
 positions are not all distinct are never read and are stored as 0.
 
-The six tables are concatenated, deflated with zlib and written as
-base64 text to tables.txt in the repository root.  Running this
-script takes a few minutes; it is not run by the entry itself.
+The six tables are concatenated, deflated with zlib and written to
+tables.txt in the repository root as one unwrapped line of base64
+text (plus a trailing newline), which main.py decodes in one read.
+Running this script takes a few minutes; it is not run by the
+entry itself.
 """
 
 import base64
@@ -144,12 +146,12 @@ def main():
         tables.append(build_group_table(tiles))
     raw = b"".join(tables)
     encoded = base64.b64encode(zlib.compress(raw, 9)).decode("ascii")
-    lines = [encoded[i:i + 76] for i in range(0, len(encoded), 76)]
     out_path = os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
         "tables.txt")
     with open(out_path, "w", encoding="ascii") as fh:
-        fh.write("\n".join(lines) + "\n")
+        fh.write(encoded)
+        fh.write("\n")
     print("wrote", out_path, len(encoded), "base64 characters")
 
 
